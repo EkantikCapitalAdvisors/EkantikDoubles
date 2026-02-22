@@ -1,0 +1,1570 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>The Doubling Engine | Ekantik Capital Advisors</title>
+  <meta name="description" content="Abundance = repeated doublings. Doublings require structural edge. The first-principles framework behind every income multiple worth having — from Ekantik Capital." />
+  <meta name="theme-color" content="#0a1628" />
+
+  <!-- Tailwind + Config -->
+  <script src="https://cdn.tailwindcss.com?plugins=forms,typography"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { 'playfair': ['Playfair Display','serif'], 'inter': ['Inter','sans-serif'], 'mono': ['JetBrains Mono','Fira Code','monospace'] },
+          colors: { 'navy': '#0a1628', 'navy-light': '#0d1d35', 'gold': '#d4af37', 'gold-dark': '#b8960a' }
+        }
+      }
+    }
+  </script>
+
+  <!-- Fonts + Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Playfair+Display:wght@600;700&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css" />
+
+  <!-- ECharts -->
+  <script src="https://cdn.jsdelivr.net/npm/echarts@5/dist/echarts.min.js"></script>
+
+  <style>
+    /* ── EKANTIK CUSTOM STYLES ── */
+    body { background: #0a1628; color: #e5e7eb; font-family: 'Inter', sans-serif; }
+
+    .gradient-gold { background: linear-gradient(135deg, #d4af37 0%, #f0d060 50%, #d4af37 100%); }
+    .gradient-gold-subtle { background: linear-gradient(135deg, rgba(212,175,55,0.12) 0%, rgba(212,175,55,0.04) 100%); }
+    .gradient-navy { background: linear-gradient(135deg, #0d1d35 0%, #0a1628 100%); }
+    .text-gold { color: #d4af37; }
+    .border-gold { border-color: rgba(212,175,55,0.3); }
+
+    .ec-card {
+      background: linear-gradient(135deg, #0d1d35 0%, #0a1628 100%);
+      border: 1px solid rgba(212,175,55,0.25);
+      border-radius: 1rem;
+    }
+    .ec-card-soft {
+      background: rgba(13,29,53,0.6);
+      border: 1px solid rgba(212,175,55,0.15);
+      border-radius: 0.75rem;
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #d4af37 0%, #f0d060 50%, #d4af37 100%);
+      color: #0a1628;
+      font-weight: 700;
+      border-radius: 0.5rem;
+      padding: 0.65rem 1.5rem;
+      font-size: 0.875rem;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      transition: all 0.2s;
+      white-space: nowrap;
+    }
+    .btn-gold:hover { box-shadow: 0 8px 24px rgba(212,175,55,0.4); transform: translateY(-1px); }
+    .btn-outline-gold {
+      border: 2px solid rgba(212,175,55,0.5);
+      color: #d4af37;
+      font-weight: 700;
+      border-radius: 0.5rem;
+      padding: 0.65rem 1.5rem;
+      font-size: 0.875rem;
+      display: inline-flex; align-items: center; gap: 0.5rem;
+      transition: all 0.2s;
+      background: transparent;
+    }
+    .btn-outline-gold:hover { background: rgba(212,175,55,0.1); border-color: #d4af37; }
+
+    /* Section number badges */
+    .section-num {
+      width: 2.5rem; height: 2.5rem;
+      background: rgba(212,175,55,0.15);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      color: #d4af37; font-weight: 700; font-size: 1rem;
+      flex-shrink: 0;
+    }
+
+    /* Tooltip */
+    .ec-tooltip { position: relative; display: inline-flex; align-items: center; cursor: help; border-bottom: 1px dotted rgba(212,175,55,0.5); }
+    .ec-tooltip .tip-box {
+      position: absolute; bottom: calc(100% + 8px); left: 50%; transform: translateX(-50%);
+      background: #1a2d4a; color: #e5e7eb; font-size: 0.72rem; line-height: 1.5;
+      padding: 8px 12px; border-radius: 8px; width: max-content; max-width: 240px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.5); z-index: 100;
+      opacity: 0; pointer-events: none; transition: opacity 0.15s;
+      border: 1px solid rgba(212,175,55,0.2);
+      white-space: normal;
+    }
+    .ec-tooltip .tip-box::after {
+      content: ''; position: absolute; top: 100%; left: 50%; transform: translateX(-50%);
+      border: 5px solid transparent; border-top-color: #1a2d4a;
+    }
+    .ec-tooltip:hover .tip-box, .ec-tooltip:focus .tip-box { opacity: 1; }
+
+    /* Formula block */
+    .formula-row { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding: 0.5rem 0; border-bottom: 1px solid rgba(255,255,255,0.05); font-size: 0.82rem; }
+    .formula-row:last-child { border-bottom: none; }
+    .formula-row code { font-family: 'JetBrains Mono', monospace; color: #d4af37; background: rgba(212,175,55,0.08); padding: 0.15em 0.5em; border-radius: 4px; font-size: 0.8em; }
+
+    /* Toggle */
+    .ec-toggle input { display: none; }
+    .ec-toggle-track { width: 40px; height: 22px; background: rgba(255,255,255,0.1); border-radius: 11px; position: relative; transition: background 0.2s; cursor: pointer; }
+    .ec-toggle input:checked + .ec-toggle-track { background: #d4af37; }
+    .ec-toggle-thumb { position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; background: #fff; border-radius: 50%; transition: left 0.2s; }
+    .ec-toggle input:checked + .ec-toggle-track .ec-toggle-thumb { left: 21px; }
+
+    /* Slider */
+    .ec-slider { -webkit-appearance: none; appearance: none; width: 100%; height: 5px; background: rgba(255,255,255,0.1); border-radius: 3px; outline: none; }
+    .ec-slider::-webkit-slider-thumb { -webkit-appearance: none; width: 18px; height: 18px; border-radius: 50%; background: #d4af37; cursor: pointer; box-shadow: 0 0 0 3px rgba(212,175,55,0.2); }
+    .ec-slider::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: #d4af37; cursor: pointer; border: none; }
+
+    /* Scroll progress */
+    #scroll-bar { position: fixed; top: 80px; left: 0; height: 2px; background: linear-gradient(90deg, #d4af37, #f0d060); z-index: 999; width: 0; transition: width 0.1s; }
+
+    /* FAQ accordion */
+    .faq-item summary { list-style: none; cursor: pointer; user-select: none; }
+    .faq-item summary::-webkit-details-marker { display: none; }
+    .faq-item summary::after { content: '+'; float: right; font-size: 1.2rem; color: #d4af37; transition: transform 0.2s; }
+    .faq-item[open] summary::after { transform: rotate(45deg); }
+
+    /* Go deeper */
+    .go-deeper summary { list-style: none; cursor: pointer; user-select: none; color: rgba(212,175,55,0.7); font-size: 0.82rem; font-weight: 600; padding: 0.5rem 0; }
+    .go-deeper summary::-webkit-details-marker { display: none; }
+    .go-deeper[open] summary { color: #d4af37; }
+
+    /* Step change marker */
+    .step-marker { display: inline-flex; align-items: center; gap: 0.35rem; font-size: 0.72rem; font-weight: 700; padding: 2px 8px; border-radius: 4px; }
+
+    /* Ladders */
+    .rung-bar { height: 7px; border-radius: 3.5px; transition: width 0.6s ease; }
+
+    /* Floating share */
+    #share-sidebar { transition: all 0.2s; }
+
+    /* ── INPUT STYLING ── */
+    .ec-input,
+    input[type="text"].ec-input,
+    input[type="number"].ec-input {
+      background: #0f2240;
+      border: 1px solid rgba(212,175,55,0.25);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      color: #f3f4f6;
+      caret-color: #d4af37;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      width: 100%;
+      transition: border-color 0.2s, background 0.2s, box-shadow 0.2s;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    .ec-input:focus,
+    input[type="text"].ec-input:focus,
+    input[type="number"].ec-input:focus {
+      outline: none;
+      border-color: #d4af37;
+      background: #112440;
+      box-shadow: 0 0 0 3px rgba(212,175,55,0.15);
+    }
+    .ec-input.invalid { border-color: rgba(239,68,68,0.7) !important; box-shadow: 0 0 0 3px rgba(239,68,68,0.15) !important; }
+
+    /* Placeholder — visible but subdued */
+    .ec-input::placeholder,
+    input[type="text"]::placeholder,
+    input[type="number"]::placeholder { color: #6b7280; opacity: 1; }
+
+    /* Plain number inputs (step-change year, mult, etc.) */
+    input[type="number"] {
+      background: #0f2240;
+      border: 1px solid rgba(212,175,55,0.25);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      color: #f3f4f6;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.9rem;
+      width: 100%;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+    input[type="number"]:focus {
+      outline: none;
+      border-color: #d4af37;
+      background: #112440;
+      box-shadow: 0 0 0 3px rgba(212,175,55,0.15);
+    }
+    /* Remove number spinners */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+    input[type="number"] { -moz-appearance: textfield; }
+
+    /* Select dropdowns */
+    select {
+      background: #0f2240;
+      border: 1px solid rgba(212,175,55,0.25);
+      border-radius: 0.5rem;
+      padding: 0.65rem 1rem;
+      color: #f3f4f6;
+      font-size: 0.9rem;
+      width: 100%;
+    }
+    select:focus { outline: none; border-color: #d4af37; box-shadow: 0 0 0 3px rgba(212,175,55,0.15); }
+    .ec-label { font-size: 0.78rem; font-weight: 600; color: #9ca3af; margin-bottom: 4px; display: block; }
+
+    /* Results panel */
+    .results-panel-sticky { position: sticky; top: 96px; }
+
+    /* Pulse dot */
+    .pulse-dot { position: relative; display: inline-block; width: 10px; height: 10px; }
+    .pulse-dot::after { content:''; position:absolute; inset:0; border-radius:50%; background:#10b981; animation: ping 1.2s ease-out infinite; }
+    .pulse-dot span { position: relative; z-index:1; display:block; width:10px; height:10px; background:#10b981; border-radius:50%; }
+
+    /* Nav mobile */
+    #mobile-nav { transform: translateY(-110%); transition: transform 0.3s ease; }
+    #mobile-nav.open { transform: translateY(0); }
+
+    @keyframes ping { 0%{transform:scale(1);opacity:0.8} 100%{transform:scale(2.2);opacity:0} }
+    @keyframes fadeUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+    .fade-up { animation: fadeUp 0.5s ease forwards; opacity: 0; }
+  </style>
+</head>
+<body class="antialiased">
+
+<!-- ── SCROLL PROGRESS ── -->
+<div id="scroll-bar"></div>
+
+<!-- ═══════════════════════════════════════════
+     HEADER — exact EC brand
+═══════════════════════════════════════════ -->
+<header class="fixed top-0 left-0 right-0 z-50 bg-[#0a1628]/95 backdrop-blur-md border-b border-[#d4af37]/20" id="site-header">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="flex items-center justify-between h-20">
+      <!-- Brand -->
+      <a href="https://cashflow.ekantikcapital.com/" class="flex items-center space-x-3 flex-shrink-0">
+        <div class="w-12 h-12 gradient-gold rounded-lg flex items-center justify-center">
+          <span class="text-[#0a1628] font-bold text-xl font-playfair">ECA</span>
+        </div>
+        <div class="hidden sm:block">
+          <div class="text-[#d4af37] font-playfair font-bold text-lg leading-tight">Ekantik Capital</div>
+          <div class="text-gray-400 text-[10px] tracking-widest uppercase">Advisors LLC</div>
+        </div>
+      </a>
+
+      <!-- Desktop Nav -->
+      <nav class="hidden lg:flex items-center gap-1" id="main-nav">
+        <a href="#proof"        class="px-3 py-1.5 text-gray-400 hover:text-[#d4af37] text-sm font-medium transition-colors rounded-lg hover:bg-[#d4af37]/5">Proof</a>
+        <a href="#laws"         class="px-3 py-1.5 text-gray-400 hover:text-[#d4af37] text-sm font-medium transition-colors rounded-lg hover:bg-[#d4af37]/5">The Laws</a>
+        <a href="#calculators"  class="px-3 py-1.5 text-gray-400 hover:text-[#d4af37] text-sm font-medium transition-colors rounded-lg hover:bg-[#d4af37]/5">Calculators</a>
+        <a href="#mechanisms"   class="px-3 py-1.5 text-gray-400 hover:text-[#d4af37] text-sm font-medium transition-colors rounded-lg hover:bg-[#d4af37]/5">Mechanisms</a>
+        <a href="#build-edge"   class="px-3 py-1.5 text-gray-400 hover:text-[#d4af37] text-sm font-medium transition-colors rounded-lg hover:bg-[#d4af37]/5">Build Edge</a>
+        <a href="#faq"          class="px-3 py-1.5 text-gray-400 hover:text-[#d4af37] text-sm font-medium transition-colors rounded-lg hover:bg-[#d4af37]/5">FAQ</a>
+        <div class="w-px h-5 bg-gray-700 mx-1"></div>
+        <a href="https://dashboard.ekantikcapital.com/" class="px-3 py-1.5 text-gray-400 hover:text-blue-400 text-sm font-medium transition-colors rounded-lg hover:bg-blue-500/5 flex items-center gap-1.5">
+          <i class="fas fa-chart-line text-xs"></i>Live Dashboard
+        </a>
+      </nav>
+
+      <!-- Right CTA + Hamburger -->
+      <div class="flex items-center gap-3">
+        <a href="#calculators" class="btn-gold hidden sm:inline-flex text-sm px-4 py-2">
+          <i class="fas fa-calculator text-xs"></i>Calculate
+        </a>
+        <button id="nav-toggle" class="lg:hidden p-2 text-gray-400 hover:text-white" aria-label="Toggle navigation">
+          <i class="fas fa-bars text-lg" id="nav-icon"></i>
+        </button>
+      </div>
+    </div>
+  </div>
+  <!-- Mobile Nav -->
+  <div id="mobile-nav" class="lg:hidden fixed top-20 left-0 right-0 bg-[#0a1628]/97 backdrop-blur-md border-b border-[#d4af37]/20 z-40 py-4 px-6">
+    <div class="flex flex-col gap-1">
+      <a href="#proof"        class="py-3 text-gray-300 hover:text-[#d4af37] font-medium border-b border-gray-800">Proof</a>
+      <a href="#laws"         class="py-3 text-gray-300 hover:text-[#d4af37] font-medium border-b border-gray-800">The Laws</a>
+      <a href="#calculators"  class="py-3 text-gray-300 hover:text-[#d4af37] font-medium border-b border-gray-800">Calculators</a>
+      <a href="#mechanisms"   class="py-3 text-gray-300 hover:text-[#d4af37] font-medium border-b border-gray-800">Mechanisms</a>
+      <a href="#build-edge"   class="py-3 text-gray-300 hover:text-[#d4af37] font-medium border-b border-gray-800">Build Edge</a>
+      <a href="#faq"          class="py-3 text-gray-300 hover:text-[#d4af37] font-medium border-b border-gray-800">FAQ</a>
+      <a href="https://dashboard.ekantikcapital.com/" class="py-3 text-blue-400 font-medium"><i class="fas fa-chart-line mr-2"></i>Live Dashboard</a>
+      <a href="#calculators"  class="mt-2 btn-gold justify-center">Calculate My Doubling Potential</a>
+    </div>
+  </div>
+</header>
+
+<!-- ═══════════════════════════════════════════
+     HERO
+═══════════════════════════════════════════ -->
+<section id="hero" class="pt-28 pb-16 relative overflow-hidden min-h-screen flex items-center">
+  <div class="absolute inset-0 bg-gradient-to-br from-[#0a1628] via-[#0d1d35] to-[#0a1628]"></div>
+  <div class="absolute inset-0 opacity-15 pointer-events-none">
+    <div class="absolute top-24 left-8 w-80 h-80 bg-[#d4af37]/25 rounded-full blur-3xl"></div>
+    <div class="absolute bottom-16 right-8 w-96 h-96 bg-blue-600/15 rounded-full blur-3xl"></div>
+    <div class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-64 h-64 bg-[#d4af37]/8 rounded-full blur-2xl"></div>
+  </div>
+
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+    <div class="grid lg:grid-cols-2 gap-16 items-center max-w-7xl mx-auto">
+
+      <!-- LEFT: copy -->
+      <div>
+        <!-- Badge -->
+        <div class="inline-flex items-center gap-2 bg-[#d4af37]/10 border border-[#d4af37]/30 rounded-full px-4 py-1.5 mb-6">
+          <span class="pulse-dot"><span></span></span>
+          <span class="text-[#d4af37] text-xs font-bold tracking-wider uppercase">First Principles · Ekantik Capital</span>
+        </div>
+
+        <h1 class="font-playfair text-5xl sm:text-6xl lg:text-7xl font-bold text-white leading-[1.05] mb-6">
+          Most people<br>never double<br><span class="text-[#d4af37]">enough.</span>
+        </h1>
+
+        <p class="text-gray-300 text-lg leading-relaxed mb-8 max-w-xl">
+          Your lifetime outcome is dominated by how many times you can double the variable that matters—and whether you chose a path with a
+          <span class="ec-tooltip" tabindex="0">doubling mechanism<span class="tip-box">A scalable advantage that lasts long enough to compound: equity, ownership, performance pay, or credential leverage.</span></span>.
+        </p>
+
+        <div class="flex flex-wrap gap-3 mb-8">
+          <a href="#calculators" class="btn-gold text-sm px-6 py-3">
+            <i class="fas fa-calculator text-xs"></i>Calculate My Doubling Potential
+          </a>
+          <a href="#mechanisms" class="btn-outline-gold text-sm px-6 py-3">
+            <i class="fas fa-cogs text-xs"></i>See Mechanisms That Double
+          </a>
+        </div>
+
+        <!-- Disclaimer -->
+        <p class="text-gray-400 text-[11px]">
+          <i class="fas fa-graduation-cap text-amber-500/60 mr-1"></i>
+          Educational use only. Percentiles ≠ guarantees. Not financial, medical, or career advice.
+          <a href="#faq" class="text-amber-500/60 underline hover:text-amber-400 ml-1">Full disclosure ↓</a>
+        </p>
+      </div>
+
+      <!-- RIGHT: Doubling Ladder visual -->
+      <div class="ec-card p-8 relative">
+        <p class="text-[10px] text-gray-400 font-bold tracking-widest uppercase text-center mb-6">
+          Doublings are math, not motivation.
+        </p>
+        <div class="space-y-5" id="hero-ladder">
+          <!-- Rungs injected by JS -->
+        </div>
+        <div class="mt-8 pt-6 border-t border-[#d4af37]/15">
+          <p class="text-[10px] text-gray-400 text-center leading-relaxed">
+            Each rung represents a 2× jump — not a raise, a <strong class="text-gray-400">mechanism</strong>. <br/>
+            Three doublings = 8× baseline. Four doublings = 16× baseline.
+          </p>
+        </div>
+        <!-- ECA logo watermark -->
+        <div class="absolute bottom-4 right-4 opacity-10">
+          <span class="text-[#d4af37] font-playfair font-bold text-2xl">ECA</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Scroll hint -->
+    <div class="mt-16 text-center">
+      <a href="#proof" class="text-gray-400 text-xs font-medium hover:text-[#d4af37] transition-colors flex flex-col items-center gap-2 group mx-auto w-fit">
+        <span>Scroll to see the proof</span>
+        <i class="fas fa-chevron-down text-[#d4af37] animate-bounce"></i>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     EDUCATIONAL DISCLOSURE BAR
+═══════════════════════════════════════════ -->
+<div class="bg-amber-950/40 border-y border-amber-500/20">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="py-2.5 flex flex-col sm:flex-row items-center justify-center gap-2 sm:gap-4 text-center">
+      <div class="flex items-center gap-2 flex-shrink-0">
+        <i class="fas fa-graduation-cap text-amber-400 text-xs"></i>
+        <span class="text-amber-400 text-[10px] font-bold uppercase tracking-widest">Educational Use Only</span>
+      </div>
+      <span class="hidden sm:block text-amber-500/30 text-xs">|</span>
+      <p class="text-amber-200/60 text-[10px] leading-relaxed">
+        This page is for <strong class="text-amber-200/80">informational and educational purposes only</strong>. Nothing herein constitutes financial, medical, legal, or career advice. <strong class="text-amber-200/80">Percentiles are NOT career stages</strong> — they describe cross-sectional distributions, not guaranteed individual outcomes. BLS wages often exclude equity, carry, and non-wage compensation.
+        <a href="#faq" class="text-amber-400/70 underline hover:text-amber-400 ml-1">Full disclosure ↓</a>
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     C) PROOF — Data-Backed
+═══════════════════════════════════════════ -->
+<section id="proof" class="py-20">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto">
+
+      <!-- Section header -->
+      <div class="mb-10">
+        <div class="inline-flex items-center gap-2 bg-[#d4af37]/10 border border-[#d4af37]/20 rounded-full px-4 py-1 mb-4">
+          <i class="fas fa-chart-bar text-[#d4af37] text-xs"></i>
+          <span class="text-[#d4af37] text-[10px] font-bold tracking-widest uppercase">From the Research</span>
+        </div>
+        <h2 class="font-playfair text-4xl sm:text-5xl font-bold text-white mb-3">Doublings are rare—<span class="text-[#d4af37]">by design.</span></h2>
+        <p class="text-gray-400 text-base max-w-3xl leading-relaxed">
+          The report shows the highest doubling counts appear where compensation includes step-change mechanisms (ownership, equity, performance pay).
+        </p>
+      </div>
+
+      <!-- Three pillars -->
+      <div class="grid md:grid-cols-3 gap-5 mb-10">
+        <!-- Pillar 1: Formula -->
+        <div class="ec-card p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="section-num">
+              <span class="font-mono text-sm font-bold">f(x)</span>
+            </div>
+            <div>
+              <h3 class="text-white font-bold text-sm">The Doubling Formula</h3>
+              <p class="text-gray-400 text-[10px]">Binary logarithm applied to income range</p>
+            </div>
+          </div>
+          <div class="bg-[#0a1628]/80 border border-[#d4af37]/10 rounded-lg p-4 mb-4 font-mono text-xs space-y-1.5">
+            <p class="text-gray-400">Doublings = log₂(High / Low)</p>
+            <p class="text-[#d4af37] font-bold">3 doublings = 8× baseline</p>
+            <p class="text-gray-400">4 doublings = 16× baseline</p>
+          </div>
+          <p class="text-gray-400 text-xs leading-relaxed">Every doubling is <strong class="text-white">multiplicative</strong> — not additive. The difference between 3 and 4 doublings is not 33% more. It's 2× more.</p>
+        </div>
+
+        <!-- Pillar 2: Step-change -->
+        <div class="ec-card p-6">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="section-num"><i class="fas fa-bolt text-[#d4af37] text-sm"></i></div>
+            <div>
+              <h3 class="text-white font-bold text-sm">Step-Change vs. Linear</h3>
+              <p class="text-gray-400 text-[10px]">Why 3% raises will never produce 10×</p>
+            </div>
+          </div>
+          <p class="text-gray-400 text-xs leading-relaxed mb-3">A 3% annual raise is <em>linear compounding</em>. Over 40 years it produces roughly 3.3×. A single equity vest, ownership stake, or specialty credential creates a <strong class="text-white">step-change</strong> — a non-linear jump that resets the baseline.</p>
+          <div class="bg-[#0a1628]/80 border border-blue-500/15 rounded-lg p-3">
+            <p class="text-blue-300 text-[11px]"><i class="fas fa-arrow-right mr-1 text-[#d4af37]"></i>The same mechanism behind every market-beating fund: a repeatable edge, applied with systematic discipline, scaled via defined risk.</p>
+          </div>
+        </div>
+
+        <!-- Pillar 3: Caveats -->
+        <div class="ec-card p-6 border-amber-500/20">
+          <div class="flex items-center gap-3 mb-4">
+            <div class="section-num bg-amber-500/10"><i class="fas fa-exclamation text-amber-400 text-sm"></i></div>
+            <div>
+              <h3 class="text-white font-bold text-sm">Important Caveats</h3>
+              <p class="text-gray-400 text-[10px]">What the data doesn't show</p>
+            </div>
+          </div>
+          <ul class="space-y-2.5">
+            <li class="flex items-start gap-2 text-xs text-gray-400">
+              <i class="fas fa-times-circle text-amber-400 mt-0.5 flex-shrink-0 text-[10px]"></i>
+              <span><strong class="text-white">BLS wages often exclude</strong> non-wage compensation: equity, carried interest, profit distributions, benefits. Reported ranges likely <em>understate</em> true total comp for ownership/equity tracks.</span>
+            </li>
+            <li class="flex items-start gap-2 text-xs text-gray-400">
+              <i class="fas fa-times-circle text-amber-400 mt-0.5 flex-shrink-0 text-[10px]"></i>
+              <span><strong class="text-white">Percentiles ≠ career stages.</strong> They describe cross-sectional distributions — not guaranteed individual trajectories.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+
+      <!-- Profile Grid -->
+      <div class="ec-card p-6 sm:p-8 mb-5">
+        <div class="flex items-center justify-between flex-wrap gap-3 mb-6">
+          <div class="flex items-center gap-3">
+            <div class="section-num"><i class="fas fa-table text-[#d4af37] text-sm"></i></div>
+            <div>
+              <h3 class="text-xl font-bold text-white">Top Doubling Profiles</h3>
+              <p class="text-gray-400 text-xs mt-0.5">Report-derived data · Edit any numbers in the calculators below</p>
+            </div>
+          </div>
+          <span class="text-[9px] text-gray-400 font-bold uppercase tracking-widest">Source: Salary Doubling Potential Across Careers in the United States</span>
+        </div>
+
+        <!-- Table desktop / cards mobile -->
+        <div class="hidden sm:block overflow-x-auto mb-4">
+          <table class="w-full text-xs border-collapse">
+            <thead>
+              <tr>
+                <th class="text-left text-gray-400 font-bold px-3 py-2.5 border-b-2 border-[#d4af37]/20 bg-[#d4af37]/5">#</th>
+                <th class="text-left text-gray-400 font-bold px-3 py-2.5 border-b-2 border-[#d4af37]/20 bg-[#d4af37]/5">Profile</th>
+                <th class="text-right text-gray-400 font-bold px-3 py-2.5 border-b-2 border-[#d4af37]/20 bg-[#d4af37]/5">Range</th>
+                <th class="text-right text-gray-400 font-bold px-3 py-2.5 border-b-2 border-[#d4af37]/20 bg-[#d4af37]/5">Multiple</th>
+                <th class="text-right text-gray-400 font-bold px-3 py-2.5 border-b-2 border-[#d4af37]/20 bg-[#d4af37]/5">Doublings</th>
+                <th class="text-right text-gray-400 font-bold px-3 py-2.5 border-b-2 border-[#d4af37]/20 bg-[#d4af37]/5">CAGR (40yr)</th>
+                <th class="text-right text-gray-400 font-bold px-3 py-2.5 border-b-2 border-[#d4af37]/20 bg-[#d4af37]/5">Yrs/Doubling</th>
+                <th class="text-center text-gray-400 font-bold px-3 py-2.5 border-b-2 border-[#d4af37]/20 bg-[#d4af37]/5">Load</th>
+              </tr>
+            </thead>
+            <tbody id="proof-table-body"></tbody>
+          </table>
+        </div>
+
+        <!-- Mobile cards -->
+        <div class="sm:hidden space-y-3" id="proof-mobile-cards"></div>
+
+        <p class="text-[10px] text-gray-400 leading-relaxed">
+          <i class="fas fa-info-circle text-[#d4af37]/50 mr-1"></i>
+          <span class="ec-tooltip" tabindex="0">Source: <em>Salary Doubling Potential Across Careers in the United States</em> (report)<span class="tip-box">BLS OES + industry compensation data. BLS wages often exclude equity, carry, and non-wage comp. Use for education only.</span></span>
+          · BLS wages often exclude equity & carry · Percentiles ≠ guaranteed outcomes
+        </p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     D) THE TWO LAWS
+═══════════════════════════════════════════ -->
+<section id="laws" class="py-20 bg-[#0d1d35]/50">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto">
+
+      <div class="mb-10">
+        <div class="inline-flex items-center gap-2 bg-[#d4af37]/10 border border-[#d4af37]/20 rounded-full px-4 py-1 mb-4">
+          <i class="fas fa-landmark text-[#d4af37] text-xs"></i>
+          <span class="text-[#d4af37] text-[10px] font-bold tracking-widest uppercase">Core Doctrine</span>
+        </div>
+        <h2 class="font-playfair text-4xl sm:text-5xl font-bold text-white mb-3">Two laws of <span class="text-[#d4af37]">abundance.</span></h2>
+        <p class="text-gray-400 text-base max-w-2xl">Wealth is not random. It follows two structural laws — and most people violate both by default.</p>
+      </div>
+
+      <div class="grid lg:grid-cols-2 gap-6 mb-8">
+
+        <!-- LAW I -->
+        <div class="ec-card p-7 sm:p-8">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-12 h-12 gradient-gold rounded-xl flex items-center justify-center flex-shrink-0">
+              <span class="text-[#0a1628] font-playfair font-bold text-xl">I</span>
+            </div>
+            <div>
+              <p class="text-[#d4af37] text-[10px] font-bold tracking-widest uppercase">Law One</p>
+              <h3 class="text-xl font-bold text-white">The Doubling Law</h3>
+            </div>
+          </div>
+
+          <p class="text-gray-300 text-sm leading-relaxed mb-5 pl-4 border-l-2 border-[#d4af37]/40">
+            Abundance is the product of repeated doublings — each one multiplies the previous, making time horizon and number of doublings the only variables that matter.
+          </p>
+
+          <ul class="space-y-3 mb-6">
+            <li class="flex items-start gap-2.5 text-xs text-gray-400">
+              <i class="fas fa-crown text-[#d4af37] mt-0.5 text-[10px] flex-shrink-0"></i>
+              <span><strong class="text-white">Exponential dominance.</strong> One extra doubling outweighs decades of linear raises. 4 doublings = 16× baseline.</span>
+            </li>
+            <li class="flex items-start gap-2.5 text-xs text-gray-400">
+              <i class="fas fa-crown text-[#d4af37] mt-0.5 text-[10px] flex-shrink-0"></i>
+              <span><strong class="text-white">Time horizon is leverage.</strong> A 40-year runway lets even modest doublings become dramatic. Start the clock early.</span>
+            </li>
+            <li class="flex items-start gap-2.5 text-xs text-gray-400">
+              <i class="fas fa-crown text-[#d4af37] mt-0.5 text-[10px] flex-shrink-0"></i>
+              <span><strong class="text-white">Compounding requires continuity.</strong> Interruptions reset the exponent. Downside control is mandatory, not optional.</span>
+            </li>
+          </ul>
+
+          <!-- Formulas -->
+          <div class="bg-[#0a1628]/80 border border-[#d4af37]/10 rounded-xl p-4 mb-5">
+            <p class="text-[9px] text-gray-400 font-bold tracking-widest uppercase mb-3 text-center">The Formulas</p>
+            <div class="formula-row">
+              <span class="ec-tooltip text-gray-400" tabindex="0">Multiple<span class="tip-box">The raw ratio of high to low compensation within a career.</span></span>
+              <code>= High / Low</code>
+            </div>
+            <div class="formula-row">
+              <span class="ec-tooltip text-gray-400" tabindex="0">Doublings<span class="tip-box">log₂(High/Low). Example: $200k→$1.6M = log₂(8) = 3 doublings.</span></span>
+              <code>= log₂(High / Low)</code>
+            </div>
+            <div class="formula-row">
+              <span class="ec-tooltip text-gray-400" tabindex="0">Implied 40yr CAGR<span class="tip-box">CAGR = (High/Low)^(1/40) − 1. Treats the multiple as a 40-year compounding rate.</span></span>
+              <code>= (High/Low)^(1/40) − 1</code>
+            </div>
+            <div class="formula-row">
+              <span class="ec-tooltip text-gray-400" tabindex="0">Yrs / Doubling<span class="tip-box">Years per doubling = 40 / Doublings. Reveals the pace of compounding.</span></span>
+              <code>= 40 / Doublings</code>
+            </div>
+          </div>
+
+          <details class="go-deeper">
+            <summary>Go deeper ↓</summary>
+            <div class="mt-3 space-y-2 text-xs text-gray-400 leading-relaxed">
+              <p>The math is from binary logarithms: log₂(x) answers "how many times do I multiply by 2 to reach x?" A 16× multiple requires exactly 4 doublings because 2⁴ = 16. A 10× multiple requires log₂(10) ≈ 3.32 doublings.</p>
+              <p>The implied CAGR formula treats the ratio as a compounding rate over 40 years. A 10× multiple over 40 years implies (10)^(1/40) − 1 ≈ 5.9% CAGR — modest annually, but from a higher base each year.</p>
+            </div>
+          </details>
+        </div>
+
+        <!-- LAW II -->
+        <div class="ec-card p-7 sm:p-8" style="border-color:rgba(212,175,55,0.4);background:linear-gradient(135deg,rgba(212,175,55,0.07) 0%,#0a1628 100%)">
+          <div class="flex items-center gap-3 mb-5">
+            <div class="w-12 h-12 gradient-gold rounded-xl flex items-center justify-center flex-shrink-0">
+              <span class="text-[#0a1628] font-playfair font-bold text-xl">II</span>
+            </div>
+            <div>
+              <p class="text-[#d4af37] text-[10px] font-bold tracking-widest uppercase">Law Two</p>
+              <h3 class="text-xl font-bold text-white">The Structural Edge Law</h3>
+            </div>
+          </div>
+
+          <p class="text-gray-300 text-sm leading-relaxed mb-5 pl-4 border-l-2 border-[#d4af37]">
+            A doubling requires a structural edge — a scalable payoff mechanism that does not reset to zero, lasts long enough to compound, and survives the inevitable downturns.
+          </p>
+
+          <ul class="space-y-3 mb-6">
+            <li class="flex items-start gap-2.5 text-xs text-gray-400">
+              <i class="fas fa-crown text-[#d4af37] mt-0.5 text-[10px] flex-shrink-0"></i>
+              <span><strong class="text-white">Scalable payoff formula.</strong> Edge scales when results decouple from hours: ownership, equity, commission, or IP that earns while you sleep.</span>
+            </li>
+            <li class="flex items-start gap-2.5 text-xs text-gray-400">
+              <i class="fas fa-crown text-[#d4af37] mt-0.5 text-[10px] flex-shrink-0"></i>
+              <span><strong class="text-white">Repeatable system &gt; talent.</strong> One-time brilliant moves don't compound. Systems replicate. Build proof, then systemize.</span>
+            </li>
+            <li class="flex items-start gap-2.5 text-xs text-gray-400">
+              <i class="fas fa-crown text-[#d4af37] mt-0.5 text-[10px] flex-shrink-0"></i>
+              <span><strong class="text-white">Durable timeframe.</strong> Edge must outlast the horizon needed for compounding. Trends are not mechanisms; distribution moats and credential gates are.</span>
+            </li>
+            <li class="flex items-start gap-2.5 text-xs text-gray-400">
+              <i class="fas fa-crown text-[#d4af37] mt-0.5 text-[10px] flex-shrink-0"></i>
+              <span><strong class="text-white">Downside control.</strong> Volatility ends compounding. The edge must bound the downside — floors, diversification, or contractual protection.</span>
+            </li>
+          </ul>
+
+          <!-- Four Mechanisms preview -->
+          <div class="grid grid-cols-2 gap-2 mb-5">
+            <div class="bg-[#0a1628]/60 border border-[#d4af37]/15 rounded-lg p-2.5 text-center">
+              <i class="fas fa-graduation-cap text-amber-400 text-sm mb-1 block"></i>
+              <p class="text-[10px] font-bold text-white">Credential Gate</p>
+              <p class="text-[9px] text-gray-400">License restricts supply</p>
+            </div>
+            <div class="bg-[#0a1628]/60 border border-[#d4af37]/15 rounded-lg p-2.5 text-center">
+              <i class="fas fa-building text-emerald-400 text-sm mb-1 block"></i>
+              <p class="text-[10px] font-bold text-white">Ownership Econ.</p>
+              <p class="text-[9px] text-gray-400">Profit scales, not hours</p>
+            </div>
+            <div class="bg-[#0a1628]/60 border border-[#d4af37]/15 rounded-lg p-2.5 text-center">
+              <i class="fas fa-chart-line text-blue-400 text-sm mb-1 block"></i>
+              <p class="text-[10px] font-bold text-white">Equity Particip.</p>
+              <p class="text-[9px] text-gray-400">Claim on future value</p>
+            </div>
+            <div class="bg-[#0a1628]/60 border border-[#d4af37]/15 rounded-lg p-2.5 text-center">
+              <i class="fas fa-percent text-[#d4af37] text-sm mb-1 block"></i>
+              <p class="text-[10px] font-bold text-white">Performance Pay</p>
+              <p class="text-[9px] text-gray-400">Output → income formula</p>
+            </div>
+          </div>
+
+          <details class="go-deeper">
+            <summary>Go deeper ↓</summary>
+            <div class="mt-3 space-y-2 text-xs text-gray-400 leading-relaxed">
+              <p><strong class="text-white">What makes an edge "structural"?</strong> It's embedded in the architecture of the opportunity: the deal structure, the credential system, the distribution channel, or the ownership arrangement. It persists even when you're not actively pushing.</p>
+              <p><strong class="text-white">Why "structural" beats hustle:</strong> Hard work compounds linearly at best. A structural edge compounds geometrically. The question isn't "How hard do I work?" but "What mechanism converts my work into doublings?"</p>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Bridge line -->
+      <div class="border border-[#d4af37]/20 rounded-2xl p-6 text-center bg-gradient-to-r from-[#d4af37]/5 via-transparent to-[#d4af37]/5">
+        <p class="text-[10px] text-[#d4af37]/60 font-bold tracking-[0.2em] uppercase mb-2">The same mechanism drives every market-beating fund</p>
+        <p class="text-gray-300 text-base leading-relaxed max-w-2xl mx-auto mb-3">
+          Every fund that outperforms over a sustained period does so through the same three-part mechanism: a <strong class="text-white">repeatable structural edge</strong>, applied with <strong class="text-white">systematic discipline</strong>, sized through <strong class="text-white">defined risk per trade</strong>. The mathematics of compounding do the rest.
+        </p>
+        <p class="text-xl font-bold text-[#d4af37] font-playfair">Don't pick a profession. Pick a mechanism.</p>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     E) CALCULATORS
+═══════════════════════════════════════════ -->
+<section id="calculators" class="py-20">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+
+      <div class="mb-10">
+        <div class="inline-flex items-center gap-2 bg-[#d4af37]/10 border border-[#d4af37]/20 rounded-full px-4 py-1 mb-4">
+          <i class="fas fa-calculator text-[#d4af37] text-xs"></i>
+          <span class="text-[#d4af37] text-[10px] font-bold tracking-widest uppercase">Interactive Tools</span>
+        </div>
+        <h2 class="font-playfair text-4xl sm:text-5xl font-bold text-white mb-3">Four calculators. <span class="text-[#d4af37]">One insight.</span></h2>
+        <p class="text-gray-400 text-base max-w-2xl">Run the math on your own path. Every input is yours to own — results are always education, not advice.</p>
+      </div>
+
+      <div class="grid xl:grid-cols-[1fr_300px] gap-6 items-start">
+
+        <!-- ── CALCULATOR STACK ── -->
+        <div class="space-y-6" id="calc-stack">
+
+          <!-- CALC 1 -->
+          <div class="ec-card overflow-hidden" id="calc1">
+            <div class="flex items-start gap-4 p-6 border-b border-[#d4af37]/15 bg-[#d4af37]/5">
+              <div class="w-9 h-9 gradient-gold rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
+                <span class="text-[#0a1628] font-bold text-xs">01</span>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-white">Doubling Potential Calculator</h3>
+                <p class="text-gray-400 text-xs mt-0.5">Map your high/low comp range to doublings, CAGR, and compounding pace.</p>
+              </div>
+            </div>
+            <div class="p-6 space-y-5">
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="ec-label">Low Value ($) <span class="text-gray-400 font-normal">— entry / p10</span></label>
+                  <input type="text" id="c1-low" class="ec-input" placeholder="68,000" inputmode="numeric" />
+                </div>
+                <div>
+                  <label class="ec-label">High Value ($) <span class="text-gray-400 font-normal">— peak / p90+</span></label>
+                  <input type="text" id="c1-high" class="ec-input" placeholder="749,000" inputmode="numeric" />
+                </div>
+              </div>
+              <div>
+                <label class="ec-label">Horizon: <strong id="c1-horizon-val" class="text-white">40</strong> years</label>
+                <input type="range" class="ec-slider w-full mt-1" id="c1-horizon" min="10" max="50" value="40" />
+                <div class="flex justify-between text-[10px] text-gray-400 mt-1"><span>10 yrs</span><span>50 yrs</span></div>
+              </div>
+              <div class="flex items-center gap-3">
+                <label class="ec-toggle flex items-center gap-2 cursor-pointer">
+                  <input type="checkbox" id="c1-step-toggle" />
+                  <div class="ec-toggle-track"><div class="ec-toggle-thumb"></div></div>
+                  <span class="text-gray-400 text-sm">Add a step-change event</span>
+                </label>
+              </div>
+              <div id="c1-step-inputs" hidden class="grid sm:grid-cols-2 gap-4 pt-1">
+                <div>
+                  <label class="ec-label">Event year</label>
+                  <input type="number" id="c1-step-year" class="ec-input" min="1" max="49" value="10" />
+                </div>
+                <div>
+                  <label class="ec-label">Jump multiple (e.g. 2×)</label>
+                  <input type="number" id="c1-step-mult" class="ec-input" min="1.1" max="20" step="0.1" value="2" />
+                </div>
+              </div>
+              <!-- Chart -->
+              <div id="c1-chart" style="height:280px;width:100%;" class="rounded-lg overflow-hidden bg-[#0a1628]/50"></div>
+              <div id="c1-legend" class="flex flex-wrap gap-4 text-[11px] text-gray-400"></div>
+            </div>
+          </div>
+
+          <!-- CALC 2: Edge Scorecard -->
+          <div class="ec-card overflow-hidden" id="calc2">
+            <div class="flex items-start gap-4 p-6 border-b border-[#d4af37]/15 bg-[#d4af37]/5">
+              <div class="w-9 h-9 gradient-gold rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
+                <span class="text-[#0a1628] font-bold text-xs">02</span>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-white">Structural Edge Scorecard</h3>
+                <p class="text-gray-400 text-xs mt-0.5">Quantify your edge across 10 dimensions. Identify the 3 highest-leverage upgrades.</p>
+              </div>
+            </div>
+            <div class="p-6 space-y-5">
+              <div id="edge-sliders" class="space-y-4"></div>
+              <div id="edge-output" class="pt-5 border-t border-[#d4af37]/15">
+
+                <!-- Top row: Ring + Quadrant + Projected Doublings -->
+                <div class="grid sm:grid-cols-2 gap-6 mb-5">
+
+                  <!-- Ring + track label -->
+                  <div class="flex flex-col items-center gap-3">
+                    <div style="position:relative;width:140px;height:140px">
+                      <svg viewBox="0 0 120 120" width="140" height="140" aria-hidden="true">
+                        <circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="10"/>
+                        <circle cx="60" cy="60" r="50" fill="none" stroke="#d4af37" stroke-width="10" stroke-linecap="round" id="edge-arc" stroke-dasharray="314" stroke-dashoffset="314" transform="rotate(-90 60 60)" style="transition:stroke-dashoffset 0.5s,stroke 0.5s"/>
+                      </svg>
+                      <div style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);text-align:center">
+                        <div class="font-mono text-3xl font-bold text-[#d4af37]" id="edge-score-val">0</div>
+                        <div class="text-[9px] text-gray-400 uppercase tracking-widest">/100</div>
+                      </div>
+                    </div>
+                    <div class="text-center">
+                      <div class="text-sm font-bold" id="edge-type-label" style="color:#d4af37">—</div>
+                      <div class="text-[10px] text-[#d4af37]/60 font-semibold mt-0.5" id="edge-quadrant-label"></div>
+                      <div class="text-xs text-gray-400 mt-1.5 max-w-[190px] leading-relaxed" id="edge-type-desc">Rate all dimensions to see your edge type.</div>
+                    </div>
+                  </div>
+
+                  <!-- THE CORE MESSAGE: What does this score mean in doublings? -->
+                  <div class="space-y-3">
+                    <p class="text-[9px] text-[#d4af37]/70 font-bold tracking-widest uppercase">What this score means in doublings</p>
+
+                    <!-- Projected range -->
+                    <div class="bg-[#0a1628]/80 border border-[#d4af37]/25 rounded-xl p-4">
+                      <p class="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-1">Projected Doubling Range</p>
+                      <div class="flex items-baseline gap-2">
+                        <span class="font-mono text-2xl font-bold text-[#d4af37]" id="edge-proj-low">—</span>
+                        <span class="text-gray-400 text-sm">–</span>
+                        <span class="font-mono text-2xl font-bold text-[#d4af37]" id="edge-proj-high">—</span>
+                        <span class="text-gray-400 text-xs">doublings</span>
+                      </div>
+                      <p class="text-[9px] text-gray-400 mt-1.5 leading-relaxed">Expected over a 40-yr horizon if you apply this edge to a well-chosen vehicle.</p>
+                    </div>
+
+                    <!-- Gap vs field -->
+                    <div id="edge-gap-block" class="rounded-xl p-3 border text-xs leading-relaxed hidden"></div>
+
+                    <!-- Message + action -->
+                    <div class="bg-[#0d1d35] border border-[#d4af37]/15 rounded-xl p-3 space-y-2">
+                      <p class="text-[9px] text-[#d4af37] font-bold uppercase tracking-wider">What it's telling you</p>
+                      <p class="text-gray-300 text-[11px] leading-relaxed" id="edge-message">—</p>
+                      <div class="pt-1 border-t border-[#d4af37]/10">
+                        <p class="text-[9px] text-emerald-400 font-bold uppercase tracking-wider mb-1">Highest-leverage action</p>
+                        <p class="text-emerald-300/80 text-[11px] leading-relaxed" id="edge-action">—</p>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Score → Quadrant mapping bar -->
+                <div class="mb-5">
+                  <p class="text-[9px] text-gray-400 font-bold uppercase tracking-wider mb-3">Score → Payoff Quadrant Map</p>
+                  <div class="relative h-8 rounded-full overflow-hidden flex">
+                    <div class="flex-1 flex items-center justify-center text-[8px] font-bold text-gray-300 bg-gray-700/40">0–20<br class="hidden sm:block"/> Wage</div>
+                    <div class="flex-1 flex items-center justify-center text-[8px] font-bold text-amber-300 bg-amber-900/30">20–40<br class="hidden sm:block"/> Cred</div>
+                    <div class="flex-1 flex items-center justify-center text-[8px] font-bold text-indigo-300 bg-indigo-900/30">40–60<br class="hidden sm:block"/> Perf</div>
+                    <div class="flex-1 flex items-center justify-center text-[8px] font-bold text-emerald-300 bg-emerald-900/30">60–80<br class="hidden sm:block"/> Own</div>
+                    <div class="flex-1 flex items-center justify-center text-[8px] font-bold text-[#d4af37] bg-[#d4af37]/15">80–100<br class="hidden sm:block"/> Elite</div>
+                  </div>
+                  <div class="relative mt-1 h-1.5 rounded-full bg-white/5 overflow-hidden">
+                    <div id="edge-track-fill" class="h-full rounded-full transition-all duration-700" style="width:0%;background:#d4af37"></div>
+                  </div>
+                  <div class="flex justify-between text-[8px] text-gray-400 mt-0.5 px-0.5">
+                    <span>High Prob / Low Payoff</span>
+                    <span class="text-[#d4af37] font-bold">High Prob / High Payoff →</span>
+                  </div>
+                </div>
+
+                <!-- Top 3 Upgrades -->
+                <div>
+                  <p class="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-3">Top 3 Mechanism Upgrades</p>
+                  <ul id="upgrades-list" class="space-y-2"></ul>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- CALC 3: Choice Awareness -->
+          <div class="ec-card overflow-hidden" id="calc3">
+            <!-- Header -->
+            <div class="flex items-start gap-4 p-6 border-b border-[#d4af37]/15 bg-[#d4af37]/5">
+              <div class="w-9 h-9 gradient-gold rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
+                <span class="text-[#0a1628] font-bold text-xs">03</span>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-white">Choice Awareness Simulator</h3>
+                <p class="text-gray-400 text-xs mt-0.5">Compare a <strong class="text-gray-300">Default Track</strong> (steady +3%/yr raises) against a <strong class="text-[#d4af37]">Designed Track</strong> (a deliberate step-change at a chosen year). See the 40-year income and wealth gap side by side.</p>
+              </div>
+            </div>
+
+            <div class="p-6 space-y-6">
+
+              <!-- WHAT THIS SHOWS callout -->
+              <div class="rounded-xl border border-[#d4af37]/20 bg-[#d4af37]/5 p-4 flex gap-3">
+                <i class="fas fa-lightbulb text-[#d4af37] text-sm mt-0.5 flex-shrink-0"></i>
+                <div class="text-xs text-gray-300 leading-relaxed space-y-1">
+                  <p><strong class="text-[#d4af37]">How to read this:</strong> The grey line is what happens if you never make a structural move — just annual raises. The gold line is what happens after a deliberate step-change (e.g. switching careers, launching a business, moving into equity-based comp) at the year you specify.</p>
+                  <p class="text-gray-400">The lifetime gap between the two lines is the <em>cost of the default choice</em>.</p>
+                </div>
+              </div>
+
+              <!-- ── TRACK A: DEFAULT ── -->
+              <div class="rounded-xl border border-white/8 bg-[#0a1628]/40 p-4 space-y-3">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="inline-block w-3 h-3 rounded-full bg-[#4b5563] flex-shrink-0"></span>
+                  <p class="text-xs font-bold text-gray-300 uppercase tracking-widest">Track A — Default Path</p>
+                  <span class="ml-auto text-[10px] text-gray-500">No deliberate move · salary-only growth</span>
+                </div>
+                <div class="grid sm:grid-cols-2 gap-4">
+                  <div>
+                    <label class="ec-label">Starting income ($)
+                      <span class="ec-tooltip cursor-help ml-1" tabindex="0">
+                        <i class="fas fa-circle-info text-[#d4af37]/50 text-[9px]"></i>
+                        <span class="tip-box">Your income today (or at career start). Both tracks begin here.</span>
+                      </span>
+                    </label>
+                    <input type="text" id="c3-start" class="ec-input" value="75,000" inputmode="numeric" placeholder="75,000"/>
+                  </div>
+                  <div>
+                    <label class="ec-label">Annual raise rate (% / yr)
+                      <span class="ec-tooltip cursor-help ml-1" tabindex="0">
+                        <i class="fas fa-circle-info text-[#d4af37]/50 text-[9px]"></i>
+                        <span class="tip-box">Typical salary-only growth. US median is ~3%. This rate applies to the Default Track for all 40 years — and to the Designed Track before the step-change year.</span>
+                      </span>
+                    </label>
+                    <input type="number" id="c3-base-growth" class="ec-input" value="3" min="0" max="30" step="0.5" placeholder="3"/>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ── TRACK B: DESIGNED ── -->
+              <div class="rounded-xl border border-[#d4af37]/25 bg-[#d4af37]/4 p-4 space-y-3">
+                <div class="flex items-center gap-2 mb-1">
+                  <span class="inline-block w-3 h-3 rounded-full bg-[#d4af37] flex-shrink-0"></span>
+                  <p class="text-xs font-bold text-[#d4af37] uppercase tracking-widest">Track B — Designed Path</p>
+                  <span class="ml-auto text-[10px] text-[#d4af37]/60">One deliberate step-change event</span>
+                </div>
+                <p class="text-[11px] text-gray-400 leading-relaxed">Define the year you make a structural move (career switch, equity role, business launch) and how much it multiplies your income. After the jump, set a new ongoing growth rate.</p>
+                <div class="grid sm:grid-cols-3 gap-3">
+                  <div>
+                    <label class="ec-label">Step-change at year #
+                      <span class="ec-tooltip cursor-help ml-1" tabindex="0">
+                        <i class="fas fa-circle-info text-[#d4af37]/50 text-[9px]"></i>
+                        <span class="tip-box">The year (from career start) you make the structural move. Year 1 = first year of career. Maximum year 39.</span>
+                      </span>
+                    </label>
+                    <input type="number" id="c3-event-year" class="ec-input" value="8" min="1" max="39" placeholder="8"/>
+                  </div>
+                  <div>
+                    <label class="ec-label">Income jump (×)
+                      <span class="ec-tooltip cursor-help ml-1" tabindex="0">
+                        <i class="fas fa-circle-info text-[#d4af37]/50 text-[9px]"></i>
+                        <span class="tip-box">How many times your income multiplies at the step-change moment. 2× means you double instantly. 2.5× is a common equity-compensation switch.</span>
+                      </span>
+                    </label>
+                    <input type="number" id="c3-jump" class="ec-input" value="2.5" min="1" max="20" step="0.1" placeholder="2.5"/>
+                  </div>
+                  <div>
+                    <label class="ec-label">Post-jump growth (% / yr)
+                      <span class="ec-tooltip cursor-help ml-1" tabindex="0">
+                        <i class="fas fa-circle-info text-[#d4af37]/50 text-[9px]"></i>
+                        <span class="tip-box">After the step-change, your new annual growth rate. Higher because equity, ownership, or performance comp compounds faster than base salary.</span>
+                      </span>
+                    </label>
+                    <input type="number" id="c3-post-growth" class="ec-input" value="5" min="0" max="30" step="0.5" placeholder="5"/>
+                  </div>
+                </div>
+
+                <!-- Quick scenario presets -->
+                <div class="pt-1">
+                  <p class="text-[10px] text-[#d4af37]/60 font-semibold uppercase tracking-widest mb-2">Quick scenarios →</p>
+                  <div class="flex flex-wrap gap-2" id="c3-presets">
+                    <button onclick="loadC3Preset('career-switch')" class="text-[10px] px-2.5 py-1 rounded-full border border-[#d4af37]/30 text-[#d4af37]/80 hover:bg-[#d4af37]/10 transition-colors">Career switch Yr 5 · 2×</button>
+                    <button onclick="loadC3Preset('equity-role')" class="text-[10px] px-2.5 py-1 rounded-full border border-[#d4af37]/30 text-[#d4af37]/80 hover:bg-[#d4af37]/10 transition-colors">Equity role Yr 8 · 2.5×</button>
+                    <button onclick="loadC3Preset('business')" class="text-[10px] px-2.5 py-1 rounded-full border border-[#d4af37]/30 text-[#d4af37]/80 hover:bg-[#d4af37]/10 transition-colors">Business launch Yr 10 · 3×</button>
+                    <button onclick="loadC3Preset('late')" class="text-[10px] px-2.5 py-1 rounded-full border border-[#d4af37]/30 text-[#d4af37]/80 hover:bg-[#d4af37]/10 transition-colors">Late pivot Yr 20 · 2×</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- ── OPTIONAL: SAVINGS ── -->
+              <label class="ec-toggle flex items-center gap-2 cursor-pointer">
+                <input type="checkbox" id="c3-savings-toggle" />
+                <div class="ec-toggle-track"><div class="ec-toggle-thumb"></div></div>
+                <span class="text-gray-400 text-sm">Also model savings + investment compounding</span>
+              </label>
+              <div id="c3-savings-inputs" hidden class="rounded-xl border border-white/10 bg-[#0a1628]/40 p-4 grid sm:grid-cols-2 gap-4">
+                <div>
+                  <label class="ec-label">Savings rate (% of income)</label>
+                  <input type="number" id="c3-savings-rate" class="ec-input" value="20" min="0" max="80" placeholder="20"/>
+                  <p class="text-[10px] text-gray-500 mt-1">% of each year's income saved and invested</p>
+                </div>
+                <div>
+                  <label class="ec-label">Investment return (% / yr)</label>
+                  <input type="number" id="c3-invest-return" class="ec-input" value="7" min="0" max="25" placeholder="7"/>
+                  <p class="text-[10px] text-gray-500 mt-1">Annual portfolio growth rate (e.g. 7% = long-run S&amp;P avg)</p>
+                </div>
+              </div>
+
+              <!-- ── CHART ── -->
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <p class="text-xs font-bold text-gray-300">40-Year Income Curve</p>
+                  <div class="flex items-center gap-4 text-[10px]">
+                    <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 bg-[#4b5563] inline-block rounded"></span><span class="text-gray-400">Default Track</span></span>
+                    <span class="flex items-center gap-1.5"><span class="w-4 h-0.5 bg-[#d4af37] inline-block rounded"></span><span class="text-[#d4af37]">Designed Track</span></span>
+                  </div>
+                </div>
+                <div id="c3-chart" style="height:300px;width:100%;" class="rounded-lg overflow-hidden bg-[#0a1628]/50"></div>
+                <p class="text-[10px] text-gray-500 mt-1.5">Y-axis is log₂ scale — each grid line = 1 doubling. The vertical distance between tracks represents unrealised doublings.</p>
+              </div>
+
+              <!-- ── STATS TABLE ── -->
+              <div id="c3-stats" class="space-y-2"></div>
+
+            </div>
+          </div>
+
+          <!-- CALC 4: Skill ROI -->
+          <div class="ec-card overflow-hidden" id="calc4">
+            <div class="flex items-start gap-4 p-6 border-b border-[#d4af37]/15 bg-[#d4af37]/5">
+              <div class="w-9 h-9 gradient-gold rounded-lg flex items-center justify-center flex-shrink-0 mt-0.5">
+                <span class="text-[#0a1628] font-bold text-xs">04</span>
+              </div>
+              <div>
+                <h3 class="text-lg font-bold text-white">Skill-to-Doubling ROI</h3>
+                <p class="text-gray-400 text-xs mt-0.5">Does this skill investment add a rung to your ladder?</p>
+              </div>
+            </div>
+            <div class="p-6 space-y-4">
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div><label class="ec-label">Skill cost ($)</label><input type="text" id="c4-cost" class="ec-input" value="12,000" inputmode="numeric"/></div>
+                <div><label class="ec-label">Hours invested</label><input type="number" id="c4-hours" class="ec-input" value="300" min="1"/></div>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div><label class="ec-label">Probability of success (%)</label><input type="number" id="c4-prob" class="ec-input" value="60" min="1" max="99"/></div>
+                <div><label class="ec-label">Income delta if successful ($/yr)</label><input type="text" id="c4-delta" class="ec-input" value="40,000" inputmode="numeric"/></div>
+              </div>
+              <div class="grid sm:grid-cols-2 gap-4">
+                <div><label class="ec-label">Years to realize delta</label><input type="number" id="c4-years" class="ec-input" value="3" min="1" max="30"/></div>
+                <div><label class="ec-label">Current income ($)</label><input type="text" id="c4-current" class="ec-input" value="100,000" inputmode="numeric"/></div>
+              </div>
+              <div id="c4-output" class="space-y-3 pt-2"></div>
+            </div>
+          </div>
+
+        </div><!-- /.calc-stack -->
+
+        <!-- ── STICKY RESULTS PANEL ── -->
+        <div class="results-panel-sticky space-y-4" aria-live="polite" aria-label="Live results">
+
+          <!-- SOURCE INDICATOR -->
+          <div class="ec-card-soft rounded-xl p-3 flex items-center gap-2">
+            <span class="pulse-dot"><span></span></span>
+            <span class="text-[10px] text-gray-400 font-semibold">Results from: </span>
+            <span class="text-[10px] text-[#d4af37] font-bold" id="res-source-label">Calculator 01</span>
+          </div>
+
+          <!-- MAIN RESULTS CARD -->
+          <div class="ec-card p-5">
+            <div class="flex items-center gap-2 mb-4 pb-3 border-b border-[#d4af37]/15">
+              <i class="fas fa-chart-bar text-[#d4af37] text-sm"></i>
+              <span class="text-white font-bold text-sm">Live Results</span>
+            </div>
+
+            <!-- ── INCOME RANGE METRICS (from Calc 01 & 03) ── -->
+            <div id="res-income-section" class="space-y-3 mb-4">
+              <p class="text-[9px] text-[#d4af37]/60 font-bold tracking-[0.15em] uppercase border-b border-[#d4af37]/10 pb-1.5">
+                📐 Income Range Math
+              </p>
+              <div class="grid grid-cols-2 gap-3">
+                <!-- Multiple -->
+                <div class="bg-[#0a1628]/60 rounded-lg p-2.5">
+                  <div class="flex items-center gap-1 mb-1">
+                    <p class="text-[9px] text-gray-400 font-bold tracking-widest uppercase">Multiple</p>
+                    <span class="ec-tooltip cursor-help" tabindex="0">
+                      <i class="fas fa-circle-info text-[#d4af37]/40 text-[9px]"></i>
+                      <span class="tip-box"><strong>Formula: High ÷ Low</strong><br>How many times larger is the top of the range vs. the bottom? A 10× means the highest earners make 10 times what entry-level earners make in this field.</span>
+                    </span>
+                  </div>
+                  <p class="font-mono text-xl font-bold text-[#d4af37]" id="res-multiple">—</p>
+                </div>
+                <!-- Doublings -->
+                <div class="bg-[#0a1628]/60 rounded-lg p-2.5">
+                  <div class="flex items-center gap-1 mb-1">
+                    <p class="text-[9px] text-gray-400 font-bold tracking-widest uppercase">Doublings</p>
+                    <span class="ec-tooltip cursor-help" tabindex="0">
+                      <i class="fas fa-circle-info text-[#d4af37]/40 text-[9px]"></i>
+                      <span class="tip-box"><strong>Formula: log₂(High/Low)</strong><br>How many times does income double from Low to High? 3 doublings = 8× your starting point. This is the core "Doubling Engine" metric.</span>
+                    </span>
+                  </div>
+                  <p class="font-mono text-xl font-bold text-emerald-400" id="res-doublings">—</p>
+                </div>
+                <!-- CAGR -->
+                <div class="bg-[#0a1628]/60 rounded-lg p-2.5">
+                  <div class="flex items-center gap-1 mb-1">
+                    <p class="text-[9px] text-gray-400 font-bold tracking-widest uppercase">CAGR</p>
+                    <span class="ec-tooltip cursor-help" tabindex="0">
+                      <i class="fas fa-circle-info text-[#d4af37]/40 text-[9px]"></i>
+                      <span class="tip-box"><strong>Formula: (High/Low)^(1/Years) − 1</strong><br>If you climbed from Low to High evenly over the horizon, what would your annual growth rate be? Compares directly to S&amp;P 500's ~10% historical CAGR.</span>
+                    </span>
+                  </div>
+                  <p class="font-mono text-xl font-bold text-blue-400" id="res-cagr">—</p>
+                </div>
+                <!-- Yrs/Doubling -->
+                <div class="bg-[#0a1628]/60 rounded-lg p-2.5">
+                  <div class="flex items-center gap-1 mb-1">
+                    <p class="text-[9px] text-gray-400 font-bold tracking-widest uppercase">Yrs/Dbl</p>
+                    <span class="ec-tooltip cursor-help" tabindex="0">
+                      <i class="fas fa-circle-info text-[#d4af37]/40 text-[9px]"></i>
+                      <span class="tip-box"><strong>Formula: Years ÷ Doublings</strong><br>On average, how many years does each income doubling take? Lower = faster compounding. Below 10 years per doubling is strong for a career path.</span>
+                    </span>
+                  </div>
+                  <p class="font-mono text-xl font-bold text-white" id="res-ypd">—</p>
+                </div>
+              </div>
+            </div>
+
+            <!-- ── EDGE SCORE (from Calc 02) ── -->
+            <div id="res-edge-row" style="display:none" class="mb-4 border-t border-[#d4af37]/15 pt-3">
+              <p class="text-[9px] text-[#d4af37]/60 font-bold tracking-[0.15em] uppercase border-b border-[#d4af37]/10 pb-1.5 mb-3">
+                🔬 Structural Edge Score
+              </p>
+              <div class="bg-[#0a1628]/60 rounded-lg p-3">
+                <div class="flex items-center gap-1 mb-1">
+                  <p class="text-[9px] text-gray-400 font-bold tracking-widest uppercase">Edge Score</p>
+                  <span class="ec-tooltip cursor-help" tabindex="0">
+                    <i class="fas fa-circle-info text-[#d4af37]/40 text-[9px]"></i>
+                    <span class="tip-box"><strong>Calculated from Scorecard (Calc 02)</strong><br>Rate 10 structural edge dimensions 0–5. Score = (Total / 50) × 100. A high Edge Score means your path has built-in advantages that compound independently of hours worked.<br><br>⚠️ This score is independent of the income multiple above — it measures the <em>quality</em> of your mechanism, not the size of the range.</span>
+                  </span>
+                </div>
+                <p class="font-mono text-xl font-bold text-[#d4af37]" id="res-edge">—</p>
+                <div id="res-edge-bar" class="mt-2 h-1.5 rounded-full bg-white/10 overflow-hidden">
+                  <div id="res-edge-fill" class="h-full rounded-full bg-[#d4af37] transition-all duration-500" style="width:0%"></div>
+                </div>
+              </div>
+              <!-- KEY EXPLANATION: why Edge Score ≠ Multiple -->
+              <div class="mt-3 bg-amber-950/30 border border-amber-500/20 rounded-lg p-3 text-[10px] text-amber-200/70 leading-relaxed">
+                <strong class="text-amber-300 block mb-1">⚠️ Why Edge Score and Multiple can differ:</strong>
+                The <span class="text-[#d4af37]">Income Multiple/Doublings</span> above come from <strong>Calculator 01</strong> (your low/high income range). The <span class="text-[#d4af37]">Edge Score</span> comes from <strong>Calculator 02</strong> (your mechanism quality). A high Edge Score with a low Multiple means you have strong mechanisms in a low-range field — fix the field, keep the mechanism.
+              </div>
+            </div>
+
+            <!-- VERDICT -->
+            <div id="results-verdict" class="bg-[#0a1628]/60 border border-[#d4af37]/15 rounded-lg p-3 mb-4 text-xs text-gray-400 leading-relaxed">
+              Enter low and high values in Calculator 01 to see your doubling potential.
+            </div>
+
+            <!-- SHARE -->
+            <button class="btn-outline-gold w-full justify-center text-sm mb-4" onclick="openShareModal()">
+              <i class="fas fa-share-nodes text-xs"></i>Share My Result
+            </button>
+
+            <!-- Try Examples -->
+            <div class="border-t border-[#d4af37]/10 pt-4">
+              <p class="text-[9px] text-gray-400 font-bold uppercase tracking-widest mb-2">Try examples (loads Calc 01):</p>
+              <div class="flex flex-wrap gap-1.5">
+                <button onclick="loadExample('pe')"        class="px-2 py-1 bg-[#0a1628] border border-gray-700 hover:border-[#d4af37]/50 text-gray-400 hover:text-[#d4af37] rounded text-[10px] font-bold transition-all" title="PE: $330k → $8.13M (24.9×)">PE</button>
+                <button onclick="loadExample('physician')" class="px-2 py-1 bg-[#0a1628] border border-gray-700 hover:border-[#d4af37]/50 text-gray-400 hover:text-[#d4af37] rounded text-[10px] font-bold transition-all" title="Physician: $68k → $749k (11×)">MD</button>
+                <button onclick="loadExample('swe')"       class="px-2 py-1 bg-[#0a1628] border border-gray-700 hover:border-[#d4af37]/50 text-gray-400 hover:text-[#d4af37] rounded text-[10px] font-bold transition-all" title="SWE: $193k → $1.98M (10.3×)">SWE</button>
+                <button onclick="loadExample('hf')"        class="px-2 py-1 bg-[#0a1628] border border-gray-700 hover:border-[#d4af37]/50 text-gray-400 hover:text-[#d4af37] rounded text-[10px] font-bold transition-all" title="Hedge Fund: $228k → $2.1M (9.2×)">HF</button>
+                <button onclick="loadExample('dentist')"   class="px-2 py-1 bg-[#0a1628] border border-gray-700 hover:border-[#d4af37]/50 text-gray-400 hover:text-[#d4af37] rounded text-[10px] font-bold transition-all" title="Dentist: $208k → $339k (1.6×)">DDS</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- FORMULA LEGEND CARD -->
+          <div class="ec-card-soft rounded-xl p-4">
+            <p class="text-[9px] text-[#d4af37]/70 font-bold tracking-widest uppercase mb-3">Formula Reference</p>
+            <div class="space-y-2 text-[10px] text-gray-400">
+              <div class="flex justify-between gap-2"><span>Multiple</span><code class="text-[#d4af37] bg-[#d4af37]/8 px-1 rounded font-mono">High ÷ Low</code></div>
+              <div class="flex justify-between gap-2"><span>Doublings</span><code class="text-[#d4af37] bg-[#d4af37]/8 px-1 rounded font-mono">log₂(H/L)</code></div>
+              <div class="flex justify-between gap-2"><span>CAGR</span><code class="text-[#d4af37] bg-[#d4af37]/8 px-1 rounded font-mono">(H/L)^(1/N)−1</code></div>
+              <div class="flex justify-between gap-2"><span>Yrs/Dbl</span><code class="text-[#d4af37] bg-[#d4af37]/8 px-1 rounded font-mono">N ÷ Doublings</code></div>
+              <div class="flex justify-between gap-2"><span>Edge Score</span><code class="text-[#d4af37] bg-[#d4af37]/8 px-1 rounded font-mono">(Σ ratings/50)×100</code></div>
+            </div>
+            <p class="text-[9px] text-gray-400/50 mt-3 leading-relaxed">N = horizon years. H = High value. L = Low value. BLS wages may exclude equity & carry.</p>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     F) CONCEPTUAL DIAGRAMS
+═══════════════════════════════════════════ -->
+<section id="diagrams" class="py-20 bg-[#0d1d35]/40">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto">
+      <div class="mb-10">
+        <div class="inline-flex items-center gap-2 bg-[#d4af37]/10 border border-[#d4af37]/20 rounded-full px-4 py-1 mb-4">
+          <i class="fas fa-diagram-project text-[#d4af37] text-xs"></i>
+          <span class="text-[#d4af37] text-[10px] font-bold tracking-widest uppercase">Mental Models</span>
+        </div>
+        <h2 class="font-playfair text-4xl sm:text-5xl font-bold text-white mb-3">The diagrams behind <span class="text-[#d4af37]">the doctrine.</span></h2>
+        <p class="text-gray-400 text-base">Four visuals that show what linear thinking misses.</p>
+      </div>
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="ec-card rounded-2xl p-6">
+          <h3 class="font-bold text-white text-base mb-1">Wage Curve vs. Step-Change Curve</h3>
+          <p class="text-gray-400 text-xs mb-4">Linear growth vs. structural jumps over a 40-year career.</p>
+          <div id="diag1" style="min-height:260px"></div>
+          <div class="flex gap-4 mt-3 flex-wrap">
+            <span class="text-xs text-gray-400 flex items-center gap-1.5"><span style="display:inline-block;width:20px;height:3px;background:#aaa;border-radius:2px"></span>Linear +3%/yr</span>
+            <span class="text-xs text-gray-400 flex items-center gap-1.5"><span style="display:inline-block;width:20px;height:3px;background:#6c63ff;border-radius:2px"></span>Step-Change</span>
+          </div>
+        </div>
+        <div class="ec-card rounded-2xl p-6">
+          <h3 class="font-bold text-white text-base mb-1">The 4 Step-Change Mechanisms</h3>
+          <p class="text-gray-400 text-xs mb-4">Each mechanism breaks the hours-for-pay ceiling differently.</p>
+          <div id="diag2" style="min-height:260px"></div>
+        </div>
+        <div class="ec-card rounded-2xl p-6">
+          <h3 class="font-bold text-white text-base mb-1">Structural Edge Flywheel</h3>
+          <p class="text-gray-400 text-xs mb-4">Edge compounds because each stage re-invests proof into the next rung.</p>
+          <div id="diag3" style="min-height:300px"></div>
+        </div>
+        <div class="ec-card rounded-2xl p-6">
+          <h3 class="font-bold text-white text-base mb-1">Conscious Choice Map</h3>
+          <p class="text-gray-400 text-xs mb-4">Default drift vs. designed milestones over 40 years.</p>
+          <div id="diag4" style="min-height:300px"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     G) PROBABILITY & PAY-OFF MATRIX
+═══════════════════════════════════════════ -->
+<section id="mechanisms" class="py-20">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-7xl mx-auto">
+
+      <!-- Section Header -->
+      <div class="mb-10">
+        <div class="inline-flex items-center gap-2 bg-[#d4af37]/10 border border-[#d4af37]/20 rounded-full px-4 py-1 mb-4">
+          <i class="fas fa-th text-[#d4af37] text-xs"></i>
+          <span class="text-[#d4af37] text-[10px] font-bold tracking-widest uppercase">Pay-off Framework</span>
+        </div>
+        <h2 class="font-playfair text-4xl sm:text-5xl font-bold text-white mb-3">Probability &amp; <span class="text-[#d4af37]">Potential Pay-off Matrix.</span></h2>
+        <p class="text-gray-400 text-base max-w-3xl">Every path you can take sits in one of four quadrants. The goal is to <strong class="text-white">migrate from High Probability / Low Payoff → High Probability / High Payoff</strong> using mechanisms — not luck.</p>
+      </div>
+
+      <!-- ── THE MATRIX ── -->
+      <div class="relative mb-12">
+
+        <!-- Axis labels -->
+        <div class="flex items-center justify-center mb-2">
+          <div class="flex items-center gap-1.5 text-[10px] text-gray-400 font-bold tracking-widest uppercase">
+            <i class="fas fa-arrow-right text-[#d4af37] text-xs"></i>
+            Potential Pay-Off
+            <i class="fas fa-arrow-right text-[#d4af37] text-xs"></i>
+          </div>
+        </div>
+
+        <div class="flex gap-0">
+          <!-- Probability Y-axis label -->
+          <div class="flex items-center justify-center w-7 flex-shrink-0">
+            <div class="text-[9px] text-gray-400 font-bold tracking-widest uppercase" style="writing-mode:vertical-rl;transform:rotate(180deg);white-space:nowrap;">
+              ↑ Probability ↑
+            </div>
+          </div>
+
+          <!-- 2×2 Grid -->
+          <div class="flex-1 grid grid-cols-2 gap-0 border border-[#d4af37]/20 rounded-2xl overflow-hidden">
+
+            <!-- Q1: HIGH PROB / LOW PAYOFF (top-left) -->
+            <div class="border-b border-r border-[#d4af37]/15 p-5 bg-[#0d1d35]/60 relative">
+              <div class="inline-flex items-center gap-1.5 bg-blue-500/10 border border-blue-500/20 rounded-full px-3 py-1 mb-3">
+                <span class="text-blue-400 text-[9px] font-bold tracking-widest uppercase">High Probability · Low Pay-off</span>
+              </div>
+              <ul class="space-y-1.5 mb-4">
+                <li class="flex items-start gap-2 text-xs text-gray-300"><i class="fas fa-circle text-blue-400/40 text-[6px] mt-1.5 flex-shrink-0"></i><span>Money for time spent</span></li>
+                <li class="flex items-start gap-2 text-xs text-gray-300"><i class="fas fa-circle text-blue-400/40 text-[6px] mt-1.5 flex-shrink-0"></i><span>FIRE movement concepts</span></li>
+                <li class="flex items-start gap-2 text-xs text-gray-300"><i class="fas fa-circle text-blue-400/40 text-[6px] mt-1.5 flex-shrink-0"></i><span>Brute forcing</span></li>
+                <li class="flex items-start gap-2 text-xs text-gray-300"><i class="fas fa-circle text-blue-400/40 text-[6px] mt-1.5 flex-shrink-0"></i><span>Renting</span></li>
+                <li class="flex items-start gap-2 text-xs text-gray-300"><i class="fas fa-circle text-blue-400/40 text-[6px] mt-1.5 flex-shrink-0"></i><span>Assisted Living (employee)</span></li>
+              </ul>
+              <!-- Bridge box -->
+              <div class="bg-[#1a2d4a] border border-[#d4af37]/25 rounded-lg p-3 text-[10px]">
+                <p class="text-[#d4af37] font-bold mb-1.5">Bridge mechanisms →</p>
+                <ul class="space-y-1 text-gray-400">
+                  <li>• Manageable Failures</li>
+                  <li>• Leverage</li>
+                  <li>• Volume</li>
+                </ul>
+              </div>
+              <!-- Arrow pointing right -->
+              <div class="absolute top-1/2 -right-4 -translate-y-1/2 z-10 hidden sm:block">
+                <div class="w-8 h-8 bg-[#d4af37] rounded-full flex items-center justify-center shadow-lg">
+                  <i class="fas fa-arrow-right text-[#0a1628] text-xs"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Q2: HIGH PROB / HIGH PAYOFF (top-right) — THE TARGET -->
+            <div class="border-b border-[#d4af37]/15 p-5 bg-gradient-to-br from-[#d4af37]/8 to-[#0d1d35]/80 relative">
+              <div class="inline-flex items-center gap-1.5 bg-[#d4af37]/15 border border-[#d4af37]/40 rounded-full px-3 py-1 mb-3">
+                <i class="fas fa-star text-[#d4af37] text-[9px]"></i>
+                <span class="text-[#d4af37] text-[9px] font-bold tracking-widest uppercase">High Probability · High Pay-off ← TARGET</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 mb-3">
+                <a href="#" onclick="loadMatrixExample('employee-arb');return false;" class="flex items-center gap-2 bg-[#0a1628]/60 hover:bg-[#d4af37]/10 border border-[#d4af37]/15 hover:border-[#d4af37]/40 rounded-lg px-2.5 py-2 transition-all cursor-pointer group">
+                  <span class="text-base">🧑‍💼</span>
+                  <div><p class="text-[10px] font-bold text-white group-hover:text-[#d4af37] transition-colors">Employee Arbitrage</p><p class="text-[9px] text-[#d4af37]/70 font-mono">10×</p></div>
+                </a>
+                <a href="#" onclick="loadMatrixExample('software');return false;" class="flex items-center gap-2 bg-[#0a1628]/60 hover:bg-[#d4af37]/10 border border-[#d4af37]/15 hover:border-[#d4af37]/40 rounded-lg px-2.5 py-2 transition-all cursor-pointer group">
+                  <span class="text-base">💻</span>
+                  <div><p class="text-[10px] font-bold text-white group-hover:text-[#d4af37] transition-colors">Software</p><p class="text-[9px] text-[#d4af37]/70 font-mono">10×</p></div>
+                </a>
+                <a href="#" onclick="loadMatrixExample('edge');return false;" class="flex items-center gap-2 bg-[#0a1628]/60 hover:bg-[#d4af37]/10 border border-emerald-500/30 hover:border-emerald-400/60 rounded-lg px-2.5 py-2 transition-all cursor-pointer group">
+                  <span class="text-base">🎲</span>
+                  <div><p class="text-[10px] font-bold text-emerald-400 group-hover:text-emerald-300 transition-colors leading-tight">Probabilistic Edge &amp; Positive Expectancy</p><p class="text-[9px] text-emerald-400/70 font-mono">10×</p></div>
+                </a>
+                <a href="#" onclick="loadMatrixExample('sales');return false;" class="flex items-center gap-2 bg-[#0a1628]/60 hover:bg-[#d4af37]/10 border border-[#d4af37]/15 hover:border-[#d4af37]/40 rounded-lg px-2.5 py-2 transition-all cursor-pointer group">
+                  <span class="text-base">📞</span>
+                  <div><p class="text-[10px] font-bold text-white group-hover:text-[#d4af37] transition-colors">Sales Skills</p><p class="text-[9px] text-[#d4af37]/70 font-mono">10×</p></div>
+                </a>
+                <a href="#" onclick="loadMatrixExample('realestate');return false;" class="flex items-center gap-2 bg-[#0a1628]/60 hover:bg-[#d4af37]/10 border border-[#d4af37]/15 hover:border-[#d4af37]/40 rounded-lg px-2.5 py-2 transition-all cursor-pointer group">
+                  <span class="text-base">🏘️</span>
+                  <div><p class="text-[10px] font-bold text-white group-hover:text-[#d4af37] transition-colors leading-tight">100+ Door Real Estate</p><p class="text-[9px] text-[#d4af37]/70 font-mono">Portfolio</p></div>
+                </a>
+                <a href="#" onclick="loadMatrixExample('assistedliving');return false;" class="flex items-center gap-2 bg-[#0a1628]/60 hover:bg-[#d4af37]/10 border border-[#d4af37]/15 hover:border-[#d4af37]/40 rounded-lg px-2.5 py-2 transition-all cursor-pointer group">
+                  <span class="text-base">🏠</span>
+                  <div><p class="text-[10px] font-bold text-white group-hover:text-[#d4af37] transition-colors leading-tight">Business: Assisted Living</p><p class="text-[9px] text-[#d4af37]/70 font-mono">Owner</p></div>
+                </a>
+                <a href="#" onclick="loadMatrixExample('leadgen');return false;" class="flex items-center gap-2 bg-[#0a1628]/60 hover:bg-[#d4af37]/10 border border-[#d4af37]/15 hover:border-[#d4af37]/40 rounded-lg px-2.5 py-2 transition-all cursor-pointer group">
+                  <span class="text-base">🎯</span>
+                  <div><p class="text-[10px] font-bold text-white group-hover:text-[#d4af37] transition-colors">Lead Generation Agency</p><p class="text-[9px] text-[#d4af37]/70 font-mono">10×</p></div>
+                </a>
+                <a href="#" onclick="loadMatrixExample('digitalagency');return false;" class="flex items-center gap-2 bg-[#0a1628]/60 hover:bg-[#d4af37]/10 border border-[#d4af37]/15 hover:border-[#d4af37]/40 rounded-lg px-2.5 py-2 transition-all cursor-pointer group">
+                  <span class="text-base">📣</span>
+                  <div><p class="text-[10px] font-bold text-white group-hover:text-[#d4af37] transition-colors">Digital Marketing Agency</p><p class="text-[9px] text-[#d4af37]/70 font-mono">10×</p></div>
+                </a>
+              </div>
+              <p class="text-[9px] text-[#d4af37]/50 italic">↑ Click any path to see its mechanism breakdown below</p>
+            </div>
+
+            <!-- Q3: LOW PROB / LOW PAYOFF (bottom-left) — AVOID -->
+            <div class="border-r border-[#d4af37]/15 p-5 bg-[#0a1628]/80">
+              <div class="inline-flex items-center gap-1.5 bg-red-500/8 border border-red-500/20 rounded-full px-3 py-1 mb-3">
+                <span class="text-red-400 text-[9px] font-bold tracking-widest uppercase">Low Probability · Low Pay-off — Avoid</span>
+              </div>
+              <ul class="space-y-1.5">
+                <li class="flex items-start gap-2 text-xs text-gray-400"><i class="fas fa-circle text-red-400/30 text-[6px] mt-1.5 flex-shrink-0"></i><span>Fantasizing without action</span></li>
+                <li class="flex items-start gap-2 text-xs text-gray-400"><i class="fas fa-circle text-red-400/30 text-[6px] mt-1.5 flex-shrink-0"></i><span>Minimum wage with no upskill path</span></li>
+                <li class="flex items-start gap-2 text-xs text-gray-400"><i class="fas fa-circle text-red-400/30 text-[6px] mt-1.5 flex-shrink-0"></i><span>Speculative stocks &amp; unfavorable market conditions</span></li>
+              </ul>
+              <div class="mt-4 bg-red-500/5 border border-red-500/10 rounded-lg p-3">
+                <p class="text-[10px] text-red-400/70 leading-relaxed">No mechanism. No edge. Pure randomness with negative expected value at the margin.</p>
+              </div>
+            </div>
+
+            <!-- Q4: LOW PROB / HIGH PAYOFF (bottom-right) — MIGRATE UP -->
+            <div class="p-5 bg-[#0d1d35]/50 relative">
+              <div class="inline-flex items-center gap-1.5 bg-purple-500/10 border border-purple-500/20 rounded-full px-3 py-1 mb-3">
+                <span class="text-purple-400 text-[9px] font-bold tracking-widest uppercase">Low Probability · High Pay-off — Migrate Up</span>
+              </div>
+              <ul class="space-y-1.5 mb-4">
+                <li class="flex items-start gap-2 text-xs text-gray-400"><i class="fas fa-circle text-purple-400/40 text-[6px] mt-1.5 flex-shrink-0"></i><span>Lottery</span></li>
+                <li class="flex items-start gap-2 text-xs text-gray-400"><i class="fas fa-circle text-purple-400/40 text-[6px] mt-1.5 flex-shrink-0"></i><span>Bitcoin to million dollars</span></li>
+                <li class="flex items-start gap-2 text-xs text-gray-400"><i class="fas fa-circle text-purple-400/40 text-[6px] mt-1.5 flex-shrink-0"></i><span>Start-ups (early stage, no validation)</span></li>
+              </ul>
+              <!-- Bridge box -->
+              <div class="bg-[#1a2d4a] border border-purple-500/25 rounded-lg p-3 text-[10px]">
+                <p class="text-purple-400 font-bold mb-1.5">Convert to High Prob with →</p>
+                <ul class="space-y-1 text-gray-400">
+                  <li>• Infinity Game (long time horizon)</li>
+                  <li>• First Principles Thinking</li>
+                  <li>• Iterative Approach (small bets)</li>
+                </ul>
+              </div>
+              <!-- Arrow pointing up -->
+              <div class="absolute -top-4 right-1/2 translate-x-1/2 z-10 hidden sm:block">
+                <div class="w-8 h-8 bg-[#d4af37] rounded-full flex items-center justify-center shadow-lg">
+                  <i class="fas fa-arrow-up text-[#0a1628] text-xs"></i>
+                </div>
+              </div>
+            </div>
+
+          </div><!-- /grid -->
+        </div><!-- /flex -->
+
+        <!-- Axis bottom label -->
+        <div class="flex items-center justify-center mt-2 gap-2 text-[10px] text-gray-400">
+          <span class="text-gray-400/40">Low Pay-off</span>
+          <div class="flex-1 max-w-sm h-px bg-gradient-to-r from-gray-700 to-[#d4af37]"></div>
+          <span class="text-[#d4af37] font-bold">High Pay-off →</span>
+        </div>
+      </div><!-- /matrix -->
+
+      <!-- ── KEY INSIGHT CALLOUT ── -->
+      <div class="ec-card p-6 mb-10 border-[#d4af37]/30">
+        <div class="grid sm:grid-cols-3 gap-6 text-center">
+          <div>
+            <div class="text-2xl mb-2">🔀</div>
+            <p class="text-[#d4af37] font-bold text-sm mb-1">The Migration Formula</p>
+            <p class="text-gray-400 text-xs leading-relaxed">High Prob / Low Payoff + <strong class="text-white">Mechanism</strong> = High Prob / High Payoff. You don't need more effort — you need a different <em>payoff structure</em>.</p>
+          </div>
+          <div>
+            <div class="text-2xl mb-2">🎲</div>
+            <p class="text-[#d4af37] font-bold text-sm mb-1">The Probabilistic Edge Law</p>
+            <p class="text-gray-400 text-xs leading-relaxed">Any edge with positive expectancy (EV &gt; 0) + volume + manageable failures = mathematically guaranteed long-run growth. This is the <strong class="text-white">Doubling Engine</strong>.</p>
+          </div>
+          <div>
+            <div class="text-2xl mb-2">♾️</div>
+            <p class="text-[#d4af37] font-bold text-sm mb-1">The Infinity Game</p>
+            <p class="text-gray-400 text-xs leading-relaxed">Low Prob / High Payoff paths become viable when you extend time horizon, iterate with first principles, and treat each attempt as a small experiment — not a bet-the-farm moment.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- ── DETAIL CARDS (injected by JS) ── -->
+      <div class="mb-6">
+        <div class="flex items-center gap-3 mb-2">
+          <h3 class="font-playfair text-2xl font-bold text-white">High Prob / High Payoff: <span class="text-[#d4af37]">Path Breakdowns</span></h3>
+        </div>
+        <p class="text-gray-400 text-sm mb-6">Click any path in the matrix above to jump to it, or scroll through all eight below.</p>
+        <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5" id="case-grid"></div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+
+<!-- ═══════════════════════════════════════════
+     H) BUILD YOUR EDGE
+═══════════════════════════════════════════ -->
+<section id="build-edge" class="py-20 bg-[#0d1d35]/50">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto">
+      <div class="mb-10">
+        <div class="inline-flex items-center gap-2 bg-[#d4af37]/10 border border-[#d4af37]/20 rounded-full px-4 py-1 mb-4">
+          <i class="fas fa-rocket text-[#d4af37] text-xs"></i>
+          <span class="text-[#d4af37] text-[10px] font-bold tracking-widest uppercase">Action Plan</span>
+        </div>
+        <h2 class="font-playfair text-4xl sm:text-5xl font-bold text-white mb-3">Build your edge in <span class="text-[#d4af37]">30 days.</span></h2>
+        <p class="text-gray-400 text-base max-w-2xl">Clarity beats strategy. Four steps from drift to designed compounding.</p>
+      </div>
+
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-12">
+        <div class="ec-card p-6">
+          <div class="text-[#d4af37] font-mono text-3xl font-bold opacity-40 mb-3">01</div>
+          <h3 class="text-white font-bold mb-2">Choose the metric to double</h3>
+          <p class="text-gray-400 text-xs leading-relaxed mb-3">Income? Profit? Asset value? You cannot double what you haven't defined. Pick one number. Make it observable.</p>
+          <p class="text-[10px] text-[#d4af37] font-semibold border-t border-[#d4af37]/15 pt-3"><i class="fas fa-calculator mr-1"></i>Calc 1 → define your low/high</p>
+        </div>
+        <div class="ec-card p-6">
+          <div class="text-[#d4af37] font-mono text-3xl font-bold opacity-40 mb-3">02</div>
+          <h3 class="text-white font-bold mb-2">Install one step-change mechanism</h3>
+          <p class="text-gray-400 text-xs leading-relaxed mb-3">Credential gate, equity stake, performance pay, or distribution moat. One mechanism. Install it this month.</p>
+          <p class="text-[10px] text-[#d4af37] font-semibold border-t border-[#d4af37]/15 pt-3"><i class="fas fa-calculator mr-1"></i>Calc 2 → find your lowest edge dimension</p>
+        </div>
+        <div class="ec-card p-6">
+          <div class="text-[#d4af37] font-mono text-3xl font-bold opacity-40 mb-3">03</div>
+          <h3 class="text-white font-bold mb-2">Build proof fast</h3>
+          <p class="text-gray-400 text-xs leading-relaxed mb-3">Proof de-risks the next negotiation, raise, or investment round. Build something that can be pointed to. Proof is transferable; effort is not.</p>
+          <p class="text-[10px] text-[#d4af37] font-semibold border-t border-[#d4af37]/15 pt-3"><i class="fas fa-calculator mr-1"></i>Calc 4 → validate ROI first</p>
+        </div>
+        <div class="ec-card p-6">
+          <div class="text-[#d4af37] font-mono text-3xl font-bold opacity-40 mb-3">04</div>
+          <h3 class="text-white font-bold mb-2">Systemize + compound</h3>
+          <p class="text-gray-400 text-xs leading-relaxed mb-3">Systematize the mechanism so it runs without you. Reinvest surplus. Model what "designed compounding" looks like over your horizon.</p>
+          <p class="text-[10px] text-[#d4af37] font-semibold border-t border-[#d4af37]/15 pt-3"><i class="fas fa-calculator mr-1"></i>Calc 3 → visualize the gap</p>
+        </div>
+      </div>
+
+      <!-- CTA Cards -->
+      <div class="grid md:grid-cols-2 gap-6">
+        <div class="ec-card p-7">
+          <h3 class="text-xl font-bold text-white mb-2"><i class="fas fa-file-download text-[#d4af37] mr-2"></i>Download the Edge Blueprint</h3>
+          <p class="text-gray-400 text-sm mb-5">A one-page framework with the formulas, the 4 mechanisms, and a 30-day install checklist.</p>
+          <form id="blueprint-form" novalidate class="space-y-3">
+            <div class="flex gap-2">
+              <input type="email" id="blueprint-email" placeholder="your@email.com" class="ec-input flex-1" required />
+              <button type="submit" class="btn-gold whitespace-nowrap">Download</button>
+            </div>
+            <p class="text-[10px] text-gray-400">Education resource only. No spam. Unsubscribe anytime.</p>
+            <div id="blueprint-msg" class="text-sm font-semibold min-h-[20px]" role="status" aria-live="polite"></div>
+          </form>
+        </div>
+        <div class="ec-card p-7" style="background:linear-gradient(135deg,rgba(212,175,55,0.08) 0%,#0a1628 100%);border-color:rgba(212,175,55,0.4)">
+          <h3 class="text-xl font-bold text-white mb-2"><i class="fas fa-phone text-[#d4af37] mr-2"></i>Book a Strategy Call</h3>
+          <p class="text-gray-400 text-sm mb-5">Work through your specific mechanism stack. 30 minutes. First-principles only. No pitch.</p>
+          <a href="#" class="btn-outline-gold text-sm px-6 py-3">Book Strategy Call →</a>
+          <p class="text-[10px] text-gray-400 mt-3">Placeholder — replace with your booking URL.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     I) FAQ
+═══════════════════════════════════════════ -->
+<section id="faq" class="py-20">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-3xl mx-auto">
+      <div class="mb-10">
+        <div class="inline-flex items-center gap-2 bg-[#d4af37]/10 border border-[#d4af37]/20 rounded-full px-4 py-1 mb-4">
+          <i class="fas fa-question-circle text-[#d4af37] text-xs"></i>
+          <span class="text-[#d4af37] text-[10px] font-bold tracking-widest uppercase">FAQ + Trust</span>
+        </div>
+        <h2 class="font-playfair text-4xl font-bold text-white mb-3">Honest <span class="text-[#d4af37]">answers.</span></h2>
+        <p class="text-gray-400 text-base">No hype. No guarantees. Just the mechanics.</p>
+      </div>
+      <div id="faq-list" class="space-y-2 mb-10"></div>
+
+      <!-- Trust bar -->
+      <div class="ec-card p-5">
+        <div class="flex flex-wrap items-center justify-center gap-6">
+          <div class="flex items-center gap-2 text-xs text-gray-400"><i class="fas fa-shield-alt text-[#d4af37]"></i>Education Only</div>
+          <div class="flex items-center gap-2 text-xs text-gray-400"><i class="fas fa-times-circle text-[#d4af37]"></i>No Guaranteed Outcomes</div>
+          <div class="flex items-center gap-2 text-xs text-gray-400"><i class="fas fa-database text-[#d4af37]"></i>BLS + Industry Data</div>
+          <div class="flex items-center gap-2 text-xs text-gray-400"><i class="fas fa-compass text-[#d4af37]"></i>First-Principles Framework</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     J) FOOTER
+═══════════════════════════════════════════ -->
+<footer id="compliance-footer" class="bg-[#07101f] border-t border-[#d4af37]/15 pt-16 pb-8">
+  <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+    <div class="max-w-6xl mx-auto">
+      <div class="grid sm:grid-cols-2 lg:grid-cols-4 gap-10 mb-12">
+        <div class="lg:col-span-1">
+          <a href="https://cashflow.ekantikcapital.com/" class="flex items-center gap-3 mb-4">
+            <div class="w-10 h-10 gradient-gold rounded-lg flex items-center justify-center">
+              <span class="text-[#0a1628] font-bold font-playfair">ECA</span>
+            </div>
+            <div>
+              <div class="text-[#d4af37] font-playfair font-bold">Ekantik Capital</div>
+              <div class="text-gray-400 text-[10px] tracking-widest">ADVISORS LLC</div>
+            </div>
+          </a>
+          <p class="text-gray-400 text-xs leading-relaxed">Stop picking jobs. Pick mechanisms.</p>
+        </div>
+        <div>
+          <h4 class="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-4">Navigate</h4>
+          <ul class="space-y-2">
+            <li><a href="#proof"       class="text-gray-400 hover:text-[#d4af37] text-sm transition-colors">Proof</a></li>
+            <li><a href="#laws"        class="text-gray-400 hover:text-[#d4af37] text-sm transition-colors">The Laws</a></li>
+            <li><a href="#calculators" class="text-gray-400 hover:text-[#d4af37] text-sm transition-colors">Calculators</a></li>
+            <li><a href="#mechanisms"  class="text-gray-400 hover:text-[#d4af37] text-sm transition-colors">Mechanisms</a></li>
+            <li><a href="#build-edge"  class="text-gray-400 hover:text-[#d4af37] text-sm transition-colors">Build Edge</a></li>
+            <li><a href="#faq"         class="text-gray-400 hover:text-[#d4af37] text-sm transition-colors">FAQ</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-4">Ekantik Capital</h4>
+          <ul class="space-y-2">
+            <li><a href="https://cashflow.ekantikcapital.com/"  class="text-gray-400 hover:text-[#d4af37] text-sm transition-colors"><i class="fas fa-bolt text-xs mr-1.5"></i>Cash Flow Strategy</a></li>
+            <li><a href="https://dashboard.ekantikcapital.com/" class="text-gray-400 hover:text-[#d4af37] text-sm transition-colors"><i class="fas fa-chart-line text-xs mr-1.5"></i>Live Edge Dashboard</a></li>
+            <li><a href="https://founding.ekantikcapital.com/"  class="text-gray-400 hover:text-[#d4af37] text-sm transition-colors"><i class="fas fa-shield-alt text-xs mr-1.5"></i>Principal Protection</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-[#d4af37] text-sm transition-colors"><i class="fab fa-x-twitter text-xs mr-1.5"></i>Twitter / X ↗</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-[#d4af37] text-sm transition-colors"><i class="fab fa-linkedin-in text-xs mr-1.5"></i>LinkedIn ↗</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="text-[10px] text-gray-400 font-bold uppercase tracking-widest mb-4">Source & Disclaimer</h4>
+          <p class="text-gray-400 text-[10px] leading-relaxed mb-2"><strong class="text-gray-300">Source:</strong> <em>Salary Doubling Potential Across Careers in the United States</em>. BLS Occupational Employment and Wage Statistics (OEWS); industry compensation surveys.</p>
+          <p class="text-gray-400 text-[10px] leading-relaxed">This page is for <strong class="text-gray-300">educational purposes only</strong>. Nothing herein constitutes financial, medical, legal, or career advice. Percentile ranges describe cross-sectional distributions — they are not guaranteed individual outcomes. BLS wages often exclude equity, carry, profit distributions, and benefits. Past patterns do not predict future results.</p>
+        </div>
+      </div>
+      <div class="border-t border-gray-700 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px] text-gray-400">
+        <span>© 2024 Ekantik Capital Advisors LLC · The Doubling Engine</span>
+        <span>Education only · No advice · No guarantees · Percentiles ≠ outcomes</span>
+      </div>
+    </div>
+  </div>
+</footer>
+
+<!-- ═══════════════════════════════════════════
+     SHARE MODAL
+═══════════════════════════════════════════ -->
+<div id="share-modal" class="fixed inset-0 bg-black/75 backdrop-blur-sm z-[2000] flex items-center justify-center p-4" style="display:none!important" hidden>
+  <div class="ec-card p-6 sm:p-8 max-w-lg w-full shadow-2xl shadow-black/60">
+    <div class="flex items-center justify-between mb-5">
+      <h3 class="text-lg font-bold text-white"><i class="fas fa-share-nodes text-[#d4af37] mr-2"></i>Share My Result</h3>
+      <button onclick="closeShareModal()" class="text-gray-400 hover:text-white text-xl px-2">✕</button>
+    </div>
+    <canvas id="share-canvas" width="560" height="320" class="w-full rounded-xl mb-4 border border-[#d4af37]/15"></canvas>
+    <div class="flex flex-wrap gap-2 mb-3">
+      <button class="btn-gold text-xs px-4 py-2" onclick="downloadShareCard()"><i class="fas fa-download text-xs"></i>Download</button>
+      <button class="btn-outline-gold text-xs px-4 py-2" onclick="copyShareLink()"><i class="fas fa-link text-xs"></i>Copy Link</button>
+      <button class="text-gray-400 hover:text-white text-xs px-3 py-2 transition-colors" onclick="closeShareModal()">Close</button>
+    </div>
+    <p class="text-[10px] text-gray-400">Education only. Percentiles ≠ guarantees. Not financial advice.</p>
+  </div>
+</div>
+
+<!-- Scripts -->
+<script src="js/data.js"></script>
+<script src="js/ec-main.js"></script>
+</body>
+</html>
